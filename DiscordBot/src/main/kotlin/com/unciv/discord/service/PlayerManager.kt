@@ -144,6 +144,7 @@ object PlayerManager {
         return null
     }
 
+    @Suppress("unused")
     fun duel(data: BotData, winnerId: Long, loserId: Long): Pair<Int, Int>? {
         return duel(data, winnerId, loserId, 1.0, 32.0)
     }
