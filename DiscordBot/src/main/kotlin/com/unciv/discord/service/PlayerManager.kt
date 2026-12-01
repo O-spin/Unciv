@@ -145,15 +145,14 @@ object PlayerManager {
     }
 
     fun duel(data: BotData, winnerId: Long, loserId: Long): Pair<Int, Int>? {
-        return duel(data, winnerId, loserId, 1.0)
+        return duel(data, winnerId, loserId, 1.0, 32.0)
     }
 
-    fun duel(data: BotData, player1Id: Long, player2Id: Long, score1: Double): Pair<Int, Int>? {
+    fun duel(data: BotData, player1Id: Long, player2Id: Long, score1: Double, k: Double = 32.0): Pair<Int, Int>? {
         val p1 = getPlayer(data, player1Id)
         val p2 = getPlayer(data, player2Id)
         if (p1 == null || p2 == null) return null
 
-        val k = 32
         val r1 = p1.elo
         val r2 = p2.elo
 
@@ -188,7 +187,10 @@ object PlayerManager {
             }
         }
 
-        if (mappedPlayers.size < 2) return
+        val n = mappedPlayers.size
+        if (n < 2) return
+
+        val adjustedK = 32.0 / (n - 1)
 
         for (i in 0 until mappedPlayers.size) {
             for (j in i + 1 until mappedPlayers.size) {
@@ -205,7 +207,7 @@ object PlayerManager {
                     else -> 0.5
                 }
 
-                duel(data, discordId1, discordId2, score1)
+                duel(data, discordId1, discordId2, score1, adjustedK)
             }
         }
     }
