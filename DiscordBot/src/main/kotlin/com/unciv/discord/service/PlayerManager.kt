@@ -191,7 +191,7 @@ object PlayerManager {
         val n = mappedPlayers.size
         if (n < 2) return
 
-        val adjustedK = 32.0 / (n - 1)
+        val adjustedK = 32.0 / (n - 1.0).pow(0.33)
 
         for (i in 0 until mappedPlayers.size) {
             for (j in i + 1 until mappedPlayers.size) {
