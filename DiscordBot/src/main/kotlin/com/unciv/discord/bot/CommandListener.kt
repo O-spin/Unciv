@@ -221,6 +221,7 @@ class CommandListener : ListenerAdapter() {
                         val playersMapped = mappedPlayersList.joinToString(",")
                         val trackedGame = GameManager.startGame(
                             event.user.idLong,
+                            event.channel.idLong,
                             playersMapped,
                             mapSize,
                             mapType,
@@ -573,6 +574,7 @@ class CommandListener : ListenerAdapter() {
 
                         val trackedGame = GameManager.startGame(
                             proposal.proposerId,
+                            event.channel.idLong,
                             playersMapped,
                             proposal.mapSize,
                             proposal.mapType,

@@ -198,6 +198,7 @@ object GameManager {
 
     fun startGame(
         creatorDiscordId: Long,
+        channelId: Long,
         playersInput: String?,
         mapSizeStr: String?,
         mapTypeStr: String?,
@@ -279,6 +280,7 @@ object GameManager {
             val trackedGame = TrackedGame(
                 gameId = newGame.gameId,
                 creatorDiscordId = creatorDiscordId,
+                channelId = channelId,
                 players = parsedPlayers.map { it.playerId }.toMutableList(),
                 status = "ACTIVE",
                 skipTurnHours = skipHours,

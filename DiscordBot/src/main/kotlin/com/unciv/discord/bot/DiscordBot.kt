@@ -22,6 +22,8 @@ object DiscordBot {
     val data = BotData()
     val trackedGamesData = TrackedGamesData()
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
+    var jda: net.dv8tion.jda.api.JDA? = null
+    private val turnRemindersSent = mutableMapOf<String, Long>()
 
     private fun startTurnTimerChecker() {
         scheduler.scheduleAtFixedRate({
@@ -29,6 +31,18 @@ object DiscordBot {
                 for (game in trackedGamesData.games.filter { it.status == "ACTIVE" }) {
                     val timerInfo = GameManager.getGameTimerInfo(game.gameId, trackedGamesData)
                     if (timerInfo != null) {
+                        // Send warning reminder if <= 120 minutes remaining until turn skip and not yet sent for this turn
+                        val minutesRemaining = timerInfo.minutesUntilSkipTurn - timerInfo.minutesActive
+                        if (minutesRemaining in 1..120 && turnRemindersSent[game.gameId] != timerInfo.turnStartTime) {
+                            val playerEntry = PlayerManager.findPlayerEntry(data, timerInfo.currentPlayerId)
+                            if (playerEntry != null && game.channelId != 0L) {
+                                println("   [Game ${game.gameId}] Sending skip warning to <@${playerEntry.userDiscordId}> (${minutesRemaining}m remaining)")
+                                jda?.getTextChannelById(game.channelId)?.sendMessage(
+                                    "⏳ <@${playerEntry.userDiscordId}>, your turn in game `${game.gameId}` (`${timerInfo.currentPlayerCiv}`) will be automatically skipped in **$minutesRemaining minutes**!"
+                                )?.queue()
+                                turnRemindersSent[game.gameId] = timerInfo.turnStartTime
+                            }
+                        }
 
                         // Auto-skip if player has been on turn longer than the skip limit
                         if (timerInfo.minutesActive >= timerInfo.minutesUntilSkipTurn) {
@@ -101,17 +115,17 @@ object DiscordBot {
         startTurnTimerChecker()
         startAutoUpdateScheduler()
 
-        val jda = JDABuilder.createDefault(token)
+        jda = JDABuilder.createDefault(token)
             .setActivity(Activity.playing("Unciv"))
             .addEventListeners(CommandListener())
             .build()
             .awaitReady()
 
-        val botUserId = jda.selfUser.idLong
-        val botTag = jda.selfUser.asTag
+        val botUserId = jda!!.selfUser.idLong
+        val botTag = jda!!.selfUser.asTag
         println("🤖 Connected as $botTag (Bot ID: $botUserId)")
 
-        val commandUpdater = jda.updateCommands()
+        val commandUpdater = jda!!.updateCommands()
 
         commandUpdater.addCommands(
             Commands.slash("ping", "Replies with Pong!"),
