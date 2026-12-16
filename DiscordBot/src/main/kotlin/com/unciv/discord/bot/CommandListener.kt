@@ -31,11 +31,12 @@ class CommandListener : ListenerAdapter() {
             if (proposal.presetName != null) {
                 appendLine("• **Preset:** `${proposal.presetName}`")
             }
-            appendLine("• **Players & Status:**")
+            appendLine("• **Players & Civilizations:**")
             for (id in proposal.invitedDiscordIds) {
                 val hasAccepted = proposal.acceptedDiscordIds.contains(id)
                 val status = if (hasAccepted) "✅ Accepted" else "⏳ Pending"
-                appendLine("  - <@$id> — $status")
+                val nation = proposal.playerNations[id] ?: "Random"
+                appendLine("  - <@$id> ($nation) — $status")
             }
             appendLine("• **Map Size:** ${proposal.mapSize ?: "Auto"}")
             appendLine("• **Map Type:** ${proposal.mapType ?: "Pangaea"}")
@@ -168,6 +169,7 @@ class CommandListener : ListenerAdapter() {
 
                 val entries = playersInput.split(",").filter { it.isNotEmpty() }
                 val invitedDiscordIds = mutableSetOf<Long>()
+                val playerNations = mutableMapOf<Long, String>()
                 val mappedPlayersList = mutableListOf<String>()
 
                 for (entry in entries) {
@@ -182,7 +184,10 @@ class CommandListener : ListenerAdapter() {
                         invitedDiscordIds.add(discordIdLong)
                     }
                     val uncivId = playerEntry.uncivId!!
-                    val nation = entry.substringAfter(":").removePrefix(" ").removeSuffix(" ")
+                    val nation = if (entry.contains(":")) entry.substringAfter(":").trim().takeIf { it.isNotBlank() } ?: "Random" else "Random"
+                    if (discordIdLong != null) {
+                        playerNations[discordIdLong] = nation
+                    }
                     if (entry.contains(":")) {
                         mappedPlayersList.add("$uncivId:$nation")
                     } else {
@@ -190,12 +195,16 @@ class CommandListener : ListenerAdapter() {
                     }
                 }
                 invitedDiscordIds.add(event.user.idLong)
+                if (!playerNations.containsKey(event.user.idLong)) {
+                    playerNations[event.user.idLong] = "Random"
+                }
 
                 val proposalId = java.util.UUID.randomUUID().toString()
                 val proposal = GameProposal(
                     proposalId = proposalId,
                     proposerId = event.user.idLong,
                     playersInput = playersInput,
+                    playerNations = playerNations,
                     presetName = preset?.name ?: presetName,
                     mapSize = mapSize,
                     mapType = mapType,

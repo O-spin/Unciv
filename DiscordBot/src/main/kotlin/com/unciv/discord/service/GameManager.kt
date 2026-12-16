@@ -125,6 +125,10 @@ object GameManager {
             val currentCiv = gameInfo.currentPlayerCiv
             val civName = currentCiv.civName
 
+            val elapsedSeconds = (System.currentTimeMillis() - gameInfo.currentTurnStartTime) / 1000
+            currentCiv.totalTurnTimeSeconds += elapsedSeconds.toInt()
+            currentCiv.turnsPlayedAsHuman++
+
             gameInfo.nextTurn()
 
             for (civ in gameInfo.civilizations) {
