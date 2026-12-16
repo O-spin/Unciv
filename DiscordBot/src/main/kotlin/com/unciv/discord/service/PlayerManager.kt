@@ -149,14 +149,7 @@ object PlayerManager {
         return duel(data, winnerId, loserId, 1.0, 32.0)
     }
 
-    fun duel(data: BotData, player1Id: Long, player2Id: Long, score1: Double, k: Double = 32.0): Pair<Int, Int>? {
-        val p1 = getPlayer(data, player1Id)
-        val p2 = getPlayer(data, player2Id)
-        if (p1 == null || p2 == null) return null
-
-        val r1 = p1.elo
-        val r2 = p2.elo
-
+    fun duel(r1: Int, r2: Int, score1: Double, k: Double = 32.0): Pair<Int, Int> {
         val e1 = 1.0 / (1 + 10.0.pow((r2 - r1) / 400.0))
         val e2 = 1.0 / (1 + 10.0.pow((r1 - r2) / 400.0))
 
@@ -168,8 +161,18 @@ object PlayerManager {
         val change1 = newR1 - r1
         val change2 = newR2 - r2
 
-        p1.elo = newR1
-        p2.elo = newR2
+        return Pair(change1, change2)
+    }
+
+    fun duel(data: BotData, player1Id: Long, player2Id: Long, score1: Double, k: Double = 32.0): Pair<Int, Int>? {
+        val p1 = getPlayer(data, player1Id)
+        val p2 = getPlayer(data, player2Id)
+        if (p1 == null || p2 == null) return null
+
+        val (change1, change2) = duel(p1.elo, p2.elo, score1, k)
+
+        p1.elo += change1
+        p2.elo += change2
         StorageService.saveData(data)
 
         return Pair(change1, change2)
@@ -193,10 +196,19 @@ object PlayerManager {
 
         val adjustedK = 32.0 / (n - 1.0).pow(0.33)
 
-        for (i in 0 until mappedPlayers.size) {
-            for (j in i + 1 until mappedPlayers.size) {
+        val deltas = mutableMapOf<Long, Double>()
+        for ((_, discordId) in mappedPlayers) {
+            deltas[discordId] = 0.0
+        }
+
+        for (i in 0 until n) {
+            for (j in i + 1 until n) {
                 val (gameId1, discordId1) = mappedPlayers[i]
                 val (gameId2, discordId2) = mappedPlayers[j]
+
+                val p1 = getPlayer(data, discordId1)
+                val p2 = getPlayer(data, discordId2)
+                if (p1 == null || p2 == null) continue
 
                 val isWinner1 = winnerIds.any { it.equals(gameId1, ignoreCase = true) }
                 val isWinner2 = winnerIds.any { it.equals(gameId2, ignoreCase = true) }
@@ -208,8 +220,17 @@ object PlayerManager {
                     else -> 0.5
                 }
 
-                duel(data, discordId1, discordId2, score1, adjustedK)
+                val (change1, change2) = duel(p1.elo, p2.elo, score1, adjustedK)
+                deltas[discordId1] = deltas[discordId1]!! + change1
+                deltas[discordId2] = deltas[discordId2]!! + change2
             }
         }
+
+        for ((discordId, delta) in deltas) {
+            val player = getPlayer(data, discordId) ?: continue
+            player.elo += delta.toInt()
+        }
+
+        StorageService.saveData(data)
     }
 }
