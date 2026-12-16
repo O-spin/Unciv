@@ -221,7 +221,7 @@ object GameManager {
             parsedPlayers.add(Player(Constants.spectator, PlayerType.Human, botUncivId))
 
             val skipHours = skipTurnHours ?: 12
-            val autoResignHours = averageTurnTimeForAutoresignHours ?: 4
+            val autoResignHours = averageTurnTimeForAutoresignHours ?: 6
 
             val gameSetupInfo = GameSetupInfo().apply {
                 gameParameters.isOnlineMultiplayer = true

@@ -155,7 +155,7 @@ object DiscordBot {
                 .addOption(OptionType.BOOLEAN, "legendary_start", "Enable legendary start resource placement [Default: false]", false)
                 .addOption(OptionType.BOOLEAN, "world_wrap", "Enable world wrap [Default: true]", false)
                 .addOption(OptionType.INTEGER, "skip_turn_hours", "Hours until turn can be skipped [Default: 12]", false)
-                .addOption(OptionType.INTEGER, "average_time_autoresign_hours", "Average turn time for auto-resign in hours [Default: 4]", false),
+                .addOption(OptionType.INTEGER, "average_time_autoresign_hours", "Average turn time for auto-resign in hours [Default: 6]", false),
             Commands.slash("listpresets", "List all available game presets"),
             Commands.slash("admincreatepreset", "Admin: Create or update a game preset")
                 .addOption(OptionType.STRING, "name", "Preset name", true)

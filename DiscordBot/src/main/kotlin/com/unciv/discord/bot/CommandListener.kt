@@ -46,7 +46,7 @@ class CommandListener : ListenerAdapter() {
             appendLine("• **Legendary Start:** ${if (proposal.legendaryStart == true) "Enabled" else "Disabled"}")
             appendLine("• **World Wrap:** ${if (proposal.worldWrap != false) "Enabled" else "Disabled"}")
             appendLine("• **Turn Skip Limit:** ${proposal.skipTurnHours ?: 12}h")
-            appendLine("• **Auto-Resign Limit:** ${proposal.averageTurnTimeHours ?: 4}h")
+            appendLine("• **Auto-Resign Limit:** ${proposal.averageTurnTimeHours ?: 6}h")
             appendLine()
             append("All invited players must accept ($accepted/$total accepted).")
         }

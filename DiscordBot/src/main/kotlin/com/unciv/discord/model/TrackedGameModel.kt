@@ -10,7 +10,7 @@ data class TrackedGame(
     val players: MutableList<String> = mutableListOf(),
     var status: String = "ACTIVE",
     val skipTurnHours: Int = 12,
-    val averageTurnTimeForAutoresignHours: Int = 4
+    val averageTurnTimeForAutoresignHours: Int = 6
 )
 
 @Serializable
