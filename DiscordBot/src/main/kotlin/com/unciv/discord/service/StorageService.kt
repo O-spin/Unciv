@@ -5,9 +5,18 @@ import com.unciv.discord.model.TrackedGamesData
 import kotlinx.serialization.json.Json
 import java.io.File
 
+private const val BOTGAMES_PATH_ENV = "BOTGAMES_PATH"
+private const val DEFAULT_BOTGAMES_PATH = "../../DiscordBot"
+private const val DATA_FILE_NAME = "bot_data.json"
+private const val TRACKED_GAMES_FILE_NAME = "tracked_games.json"
+
 object StorageService {
-    val dataFile = File("../../DiscordBot/bot_data.json")
-    val trackedGamesFile = File("../../DiscordBot/tracked_games.json")
+    private val botGamesDir = File(
+        System.getenv(BOTGAMES_PATH_ENV)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_BOTGAMES_PATH
+    ).apply { mkdirs() }
+
+    val dataFile = File(botGamesDir, DATA_FILE_NAME)
+    val trackedGamesFile = File(botGamesDir, TRACKED_GAMES_FILE_NAME)
 
     fun loadData(data: BotData) {
         if (dataFile.exists()) {
@@ -22,6 +31,7 @@ object StorageService {
     }
 
     fun saveData(data: BotData) {
+        dataFile.parentFile?.mkdirs()
         dataFile.writeText(Json.encodeToString(data))
         println("📂 Bot data file path: ${dataFile.absolutePath}")
     }
@@ -39,6 +49,7 @@ object StorageService {
     }
 
     fun saveTrackedGames(trackedGamesData: TrackedGamesData) {
+        trackedGamesFile.parentFile?.mkdirs()
         trackedGamesFile.writeText(Json.encodeToString(trackedGamesData))
         println("📂 Tracked games file path: ${trackedGamesFile.absolutePath}")
     }
